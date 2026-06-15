@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import { FadeInUp, GlowCard, StaggerContainer, StaggerItem, PulseRing } from '@/components/animations/MotionComponents';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Shield, ShieldCheck, ShieldAlert, ShieldX, TrendingUp, TrendingDown, AlertTriangle } from 'lucide-react';
@@ -106,23 +108,25 @@ export default function RiskIntelligence() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <Card className="border-[#1E293B] bg-[#111827] shadow-lg">
-        <CardHeader>
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-500/10">
-              <Shield className="h-5 w-5 text-purple-400" />
+      <FadeInUp>
+        <Card className="border-[#1E293B] bg-[#111827] shadow-lg">
+          <CardHeader>
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-500/10">
+                <Shield className="h-5 w-5 text-purple-400" />
+              </div>
+              <div>
+                <CardTitle className="text-white text-lg">Motor de Inteligencia de Riesgo</CardTitle>
+              </div>
             </div>
-            <div>
-              <CardTitle className="text-white text-lg">Motor de Inteligencia de Riesgo</CardTitle>
-            </div>
-          </div>
-        </CardHeader>
-      </Card>
+          </CardHeader>
+        </Card>
+      </FadeInUp>
 
       {/* Gauges and Factors */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Trust Score */}
-        <Card className="border-[#1E293B] bg-[#111827] shadow-lg">
+        <GlowCard glowColor="cyan">
           <CardContent className="pt-6 space-y-6">
             <div className="flex flex-col items-center">
               <h3 className="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-4 flex items-center gap-2">
@@ -137,30 +141,32 @@ export default function RiskIntelligence() {
               />
             </div>
 
-            <div className="space-y-3">
+            <StaggerContainer className="space-y-3" staggerDelay={0.08}>
               {data.trust_factors.map((factor, index) => (
-                <div key={index} className="space-y-1.5">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-slate-300">{factor.factor}</span>
-                    <span className="text-emerald-400 font-mono font-semibold">+{factor.score}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="flex-1 h-1.5 rounded-full bg-[#1E293B] overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-emerald-500 transition-all duration-1000"
-                        style={{ width: `${(factor.score / factor.weight) * 100}%` }}
-                      />
+                <StaggerItem key={index}>
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-slate-300">{factor.factor}</span>
+                      <span className="text-emerald-400 font-mono font-semibold">+{factor.score}</span>
                     </div>
-                    <span className="text-[10px] text-slate-500 w-8 text-right">w:{factor.weight}</span>
+                    <div className="flex items-center gap-2">
+                      <div className="flex-1 h-1.5 rounded-full bg-[#1E293B] overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-emerald-500 transition-all duration-1000"
+                          style={{ width: `${(factor.score / factor.weight) * 100}%` }}
+                        />
+                      </div>
+                      <span className="text-[10px] text-slate-500 w-8 text-right">w:{factor.weight}</span>
+                    </div>
                   </div>
-                </div>
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerContainer>
           </CardContent>
-        </Card>
+        </GlowCard>
 
         {/* Risk Score */}
-        <Card className="border-[#1E293B] bg-[#111827] shadow-lg">
+        <GlowCard glowColor="red">
           <CardContent className="pt-6 space-y-6">
             <div className="flex flex-col items-center">
               <h3 className="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-4 flex items-center gap-2">
@@ -175,39 +181,49 @@ export default function RiskIntelligence() {
               />
             </div>
 
-            <div className="space-y-3">
+            <StaggerContainer className="space-y-3" staggerDelay={0.08}>
               {data.risk_factors.map((factor, index) => (
-                <div key={index} className="space-y-1.5">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-slate-300">{factor.factor}</span>
-                    <span className={`font-mono font-semibold ${getRiskFactorColor(factor.score)}`}>
-                      {factor.score}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="flex-1 h-1.5 rounded-full bg-[#1E293B] overflow-hidden">
-                      <div
-                        className={`h-full rounded-full transition-all duration-1000 ${getRiskBarColor(factor.score)}`}
-                        style={{ width: `${Math.min((factor.score / 20) * 100, 100)}%` }}
-                      />
+                <StaggerItem key={index}>
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-slate-300">{factor.factor}</span>
+                      <span className={`font-mono font-semibold ${getRiskFactorColor(factor.score)}`}>
+                        {factor.score}
+                      </span>
                     </div>
-                    <span className="text-[10px] text-slate-500 w-8 text-right">w:{factor.weight}</span>
+                    <div className="flex items-center gap-2">
+                      <div className="flex-1 h-1.5 rounded-full bg-[#1E293B] overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all duration-1000 ${getRiskBarColor(factor.score)}`}
+                          style={{ width: `${Math.min((factor.score / 20) * 100, 100)}%` }}
+                        />
+                      </div>
+                      <span className="text-[10px] text-slate-500 w-8 text-right">w:{factor.weight}</span>
+                    </div>
                   </div>
-                </div>
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerContainer>
           </CardContent>
-        </Card>
+        </GlowCard>
       </div>
 
       {/* Recommendation */}
-      <Card className="border-[#1E293B] bg-[#111827] shadow-lg">
+      <GlowCard glowColor={data.recommendation === 'APPROVE' ? 'green' : data.recommendation === 'REJECT' ? 'red' : 'purple'}>
         <CardContent className="pt-6">
           <div className="flex flex-col items-center gap-4">
-            <div className={`inline-flex items-center gap-3 rounded-xl px-8 py-4 ${recConfig.bg} border ${recConfig.border}`}>
+            <div className="flex items-center gap-3">
+              <PulseRing color={recConfig.color} size={10} />
+            </div>
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.5, ease: 'easeOut' }}
+              className={`inline-flex items-center gap-3 rounded-xl px-8 py-4 ${recConfig.bg} border ${recConfig.border}`}
+            >
               <RecIcon className={`h-8 w-8 ${recConfig.text}`} />
               <span className={`text-3xl font-bold tracking-wider ${recConfig.text}`}>{recConfig.label}</span>
-            </div>
+            </motion.div>
 
             <div className="w-full max-w-md">
               <pre className="rounded-lg bg-[#0B1120] border border-[#1E293B] p-4 text-sm font-mono text-slate-300 overflow-x-auto">
@@ -220,7 +236,7 @@ export default function RiskIntelligence() {
             </div>
           </div>
         </CardContent>
-      </Card>
+      </GlowCard>
     </div>
   );
 }

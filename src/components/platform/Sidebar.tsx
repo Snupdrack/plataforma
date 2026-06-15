@@ -1,6 +1,8 @@
 'use client';
 
 import React from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { PulseRing } from '@/components/animations/MotionComponents';
 import {
   LayoutDashboard,
   Shield,
@@ -90,21 +92,33 @@ export default function Sidebar() {
         )}
       >
         {/* Brand */}
-        <div className="flex h-16 items-center gap-3 border-b border-sidebar-border px-4">
+        <motion.div
+          className="flex h-16 items-center gap-3 border-b border-sidebar-border px-4"
+          layout
+          transition={{ duration: 0.3 }}
+        >
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10">
             <Shield className="h-5 w-5 text-primary" />
           </div>
           {!sidebarCollapsed && (
-            <div className="flex flex-col overflow-hidden">
-              <span className="text-sm font-bold text-sidebar-foreground tracking-wide">
-                SynkData
-              </span>
-              <span className="text-[10px] text-muted-foreground leading-tight truncate">
-                Identity Intelligence Platform
-              </span>
-            </div>
+            <AnimatePresence>
+              <motion.div
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -10 }}
+                transition={{ duration: 0.2 }}
+                className="flex flex-col overflow-hidden"
+              >
+                <span className="text-sm font-bold text-sidebar-foreground tracking-wide">
+                  SynkData
+                </span>
+                <span className="text-[10px] text-muted-foreground leading-tight truncate">
+                  Identity Intelligence Platform
+                </span>
+              </motion.div>
+            </AnimatePresence>
           )}
-        </div>
+        </motion.div>
 
         {/* Navigation */}
         <ScrollArea className="flex-1 px-2 py-3">
@@ -125,14 +139,17 @@ export default function Sidebar() {
                   const Icon = item.icon;
 
                   const button = (
-                    <button
+                    <motion.button
                       key={item.id}
                       onClick={() => setActiveModule(item.id)}
+                      whileHover={{ x: 4 }}
+                      whileTap={{ scale: 0.98 }}
+                      transition={{ duration: 0.3 }}
                       className={cn(
                         'group flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150',
                         sidebarCollapsed && 'justify-center px-0',
                         isActive
-                          ? 'bg-primary/10 text-primary shadow-sm'
+                          ? 'bg-primary/10 text-primary shadow-sm shadow-primary/10'
                           : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
                       )}
                     >
@@ -157,7 +174,12 @@ export default function Sidebar() {
                           {item.badge}
                         </span>
                       )}
-                    </button>
+                      {!sidebarCollapsed && isActive && (
+                        <span className="ml-auto flex items-center gap-1">
+                          <PulseRing color="hsl(var(--primary))" size={6} />
+                        </span>
+                      )}
+                    </motion.button>
                   );
 
                   if (sidebarCollapsed) {
@@ -185,8 +207,11 @@ export default function Sidebar() {
 
         {/* Collapse toggle */}
         <div className="border-t border-sidebar-border p-2">
-          <button
+          <motion.button
             onClick={toggleSidebar}
+            whileHover={{ x: 2 }}
+            whileTap={{ scale: 0.98 }}
+            transition={{ duration: 0.2 }}
             className="flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
           >
             {sidebarCollapsed ? (
@@ -197,7 +222,7 @@ export default function Sidebar() {
                 <span>Colapsar</span>
               </>
             )}
-          </button>
+          </motion.button>
         </div>
       </aside>
     </TooltipProvider>

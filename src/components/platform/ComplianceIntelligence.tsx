@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { motion } from 'framer-motion';
+import { FadeInUp, GlowCard, StaggerContainer, StaggerItem, PulseRing } from '@/components/animations/MotionComponents';
 import {
   Shield,
   Search,
@@ -61,46 +63,47 @@ function ScoreBadge({ score, tipo }: { score: number; tipo: string }) {
 
 function ScreeningTable({ results }: { results: ScreeningResult[] }) {
   return (
-    <div className="space-y-2">
+    <StaggerContainer className="space-y-2" staggerDelay={0.08}>
       {results.map((result) => (
-        <div
-          key={result.fuente}
-          className="flex items-center justify-between rounded-lg border border-[#1E293B] bg-[#0B1120]/60 p-3 transition-colors hover:border-[#1E293B]/80 hover:bg-[#0B1120]/80"
-        >
-          <div className="flex items-center gap-3">
-            <div
-              className={`flex size-8 items-center justify-center rounded-md ${
-                result.match ? 'bg-red-500/10' : 'bg-emerald-500/10'
-              }`}
-            >
-              {result.match ? (
-                <AlertTriangle className="size-4 text-red-400" />
-              ) : (
-                <CheckCircle2 className="size-4 text-emerald-400" />
-              )}
+        <StaggerItem key={result.fuente}>
+          <GlowCard glowColor={result.match ? 'red' : 'cyan'} className="p-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div
+                className={`flex size-8 items-center justify-center rounded-md ${
+                  result.match ? 'bg-red-500/10' : 'bg-emerald-500/10'
+                }`}
+              >
+                {result.match ? (
+                  <AlertTriangle className="size-4 text-red-400" />
+                ) : (
+                  <CheckCircle2 className="size-4 text-emerald-400" />
+                )}
+              </div>
+              <div>
+                <p className="text-sm font-medium text-gray-200">{result.fuente}</p>
+                {result.coincidencias.length > 0 && (
+                  <div className="mt-1 flex flex-wrap gap-1">
+                    {result.coincidencias.map((c: ScreeningMatch, i: number) => (
+                      <span key={i} className="text-xs text-gray-400">
+                        {c.nombre} en {c.lista}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
-            <div>
-              <p className="text-sm font-medium text-gray-200">{result.fuente}</p>
-              {result.coincidencias.length > 0 && (
-                <div className="mt-1 flex flex-wrap gap-1">
-                  {result.coincidencias.map((c: ScreeningMatch, i: number) => (
-                    <span key={i} className="text-xs text-gray-400">
-                      {c.nombre} en {c.lista}
-                    </span>
-                  ))}
-                </div>
-              )}
+            <div className="flex items-center gap-2">
+              {result.coincidencias.map((c: ScreeningMatch, i: number) => (
+                <ScoreBadge key={i} score={c.score} tipo={c.tipo} />
+              ))}
+              <MatchBadge match={result.match} />
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            {result.coincidencias.map((c: ScreeningMatch, i: number) => (
-              <ScoreBadge key={i} score={c.score} tipo={c.tipo} />
-            ))}
-            <MatchBadge match={result.match} />
-          </div>
-        </div>
+          </GlowCard>
+        </StaggerItem>
       ))}
-    </div>
+    </StaggerContainer>
   );
 }
 
@@ -175,7 +178,8 @@ export default function ComplianceIntelligence() {
   return (
     <div className="space-y-6">
       {/* Header with search */}
-      <Card className="border-[#1E293B] bg-[#111827] shadow-none">
+      <FadeInUp>
+        <Card className="border-[#1E293B] bg-[#111827] shadow-none">
         <CardHeader>
           <div className="flex items-center gap-3">
             <div className="flex size-10 items-center justify-center rounded-lg bg-cyan-500/10">
@@ -183,6 +187,7 @@ export default function ComplianceIntelligence() {
             </div>
             <div>
               <CardTitle className="text-lg text-gray-100">Compliance Intelligence</CardTitle>
+              {isScanning && <span className="ml-2 inline-flex items-center gap-1"><PulseRing color="#00D4FF" size={8} /><span className="text-[10px] text-cyan-400">Scanning</span></span>}
               <CardDescription className="text-gray-400">
                 Screening contra listas restrictivas nacionales e internacionales
               </CardDescription>
@@ -215,11 +220,18 @@ export default function ComplianceIntelligence() {
                 <span>Escaneando listas restrictivas...</span>
                 <span>{scanProgress}%</span>
               </div>
-              <Progress value={scanProgress} className="h-2 bg-[#1E293B] [&>[data-slot=progress-indicator]]:bg-cyan-500" />
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.3 }}
+              >
+                <Progress value={scanProgress} className="h-2 bg-[#1E293B] [&>[data-slot=progress-indicator]]:bg-cyan-500" />
+              </motion.div>
             </div>
           )}
         </CardContent>
       </Card>
+      </FadeInUp>
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>

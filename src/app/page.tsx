@@ -14,6 +14,8 @@ import RiskIntelligence from '@/components/platform/RiskIntelligence';
 import AIInvestigation from '@/components/platform/AIInvestigation';
 import AnalyticsDashboard from '@/components/platform/AnalyticsDashboard';
 import APIDocumentation from '@/components/platform/APIDocumentation';
+import { GridBackground, ParticleField } from '@/components/animations/BackgroundEffects';
+import { AnimatePresence, motion } from 'framer-motion';
 import type { ModuleId } from '@/lib/types';
 
 const moduleComponents: Record<ModuleId, React.ComponentType> = {
@@ -36,16 +38,32 @@ export default function SynkDataPlatform() {
   const ActiveComponent = moduleComponents[activeModule];
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#0B1120]">
+    <div className="flex h-screen w-screen overflow-hidden bg-[#0B1120] relative">
+      {/* Animated Background Effects */}
+      <GridBackground />
+      <ParticleField />
+
+      {/* Sidebar */}
       <Sidebar />
+
+      {/* Main Content */}
       <main
-        className={`flex-1 overflow-y-auto transition-all duration-300 ${
+        className={`flex-1 overflow-y-auto transition-all duration-300 relative z-10 ${
           sidebarCollapsed ? 'ml-16' : 'ml-64'
         }`}
       >
-        <div className="p-6 min-h-full">
-          <ActiveComponent />
-        </div>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeModule}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.3, ease: [0.25, 0.46, 0.45, 0.94] }}
+            className="p-6 min-h-full"
+          >
+            <ActiveComponent />
+          </motion.div>
+        </AnimatePresence>
       </main>
     </div>
   );

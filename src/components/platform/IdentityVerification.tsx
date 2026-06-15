@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
+import { FadeInUp, GlowCard, StaggerContainer, StaggerItem, PulseRing } from '@/components/animations/MotionComponents';
 import {
   Shield,
   Fingerprint,
@@ -88,7 +90,9 @@ function CURPTab() {
 
       {/* Results */}
       {result && !loading && (
-        <Card className="border-border bg-card">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
+        <GlowCard glowColor={result.valid ? 'green' : 'red'} className="p-0">
+          <Card className="border-0 bg-transparent shadow-none">
           <CardHeader>
             <div className="flex items-center gap-3">
               <div className={cn('flex h-10 w-10 items-center justify-center rounded-lg', result.valid ? 'bg-synk-green/10' : 'bg-synk-red/10')}>
@@ -129,6 +133,7 @@ function CURPTab() {
                 <StatusRow label="Digito verificador" ok={result.digito_verificador} />
                 <Separator className="bg-border" />
                 <StatusRow label="RENAPO match" ok={result.renapo_match} />
+                {result.renapo_match && <span className="flex items-center gap-1.5 ml-2"><PulseRing color="#10B981" size={8} /><span className="text-[10px] text-emerald-400">Live</span></span>}
               </div>
             </div>
 
@@ -188,7 +193,9 @@ function CURPTab() {
               </div>
             )}
           </CardContent>
-        </Card>
+          </Card>
+        </GlowCard>
+        </motion.div>
       )}
     </div>
   );
@@ -241,7 +248,9 @@ function RFCTab() {
 
       {/* Results */}
       {result && !loading && (
-        <Card className="border-border bg-card">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
+        <GlowCard glowColor={result.valid ? 'green' : 'red'} className="p-0">
+          <Card className="border-0 bg-transparent shadow-none">
           <CardHeader>
             <div className="flex items-center gap-3">
               <div className={cn('flex h-10 w-10 items-center justify-center rounded-lg', result.valid ? 'bg-synk-green/10' : 'bg-synk-red/10')}>
@@ -312,7 +321,9 @@ function RFCTab() {
               ))}
             </div>
           </CardContent>
-        </Card>
+          </Card>
+        </GlowCard>
+        </motion.div>
       )}
     </div>
   );
@@ -329,25 +340,29 @@ function DocumentTab() {
   ];
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <StaggerContainer className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {documents.map((doc) => (
-        <Card key={doc.name} className="border-border bg-card relative overflow-hidden">
-          <CardContent className="flex flex-col items-center gap-3 py-8 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-              <doc.icon className="h-6 w-6 text-primary" />
-            </div>
-            <h3 className="text-sm font-semibold text-foreground">{doc.name}</h3>
-            <p className="text-xs text-muted-foreground">{doc.description}</p>
-            <Badge
-              className="bg-synk-yellow/10 text-synk-yellow border-synk-yellow/20"
-              variant="outline"
-            >
-              Proximamente
-            </Badge>
-          </CardContent>
-        </Card>
+        <StaggerItem key={doc.name}>
+          <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.3 }}>
+            <Card className="border-border bg-card relative overflow-hidden">
+              <CardContent className="flex flex-col items-center gap-3 py-8 text-center">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+                  <doc.icon className="h-6 w-6 text-primary" />
+                </div>
+                <h3 className="text-sm font-semibold text-foreground">{doc.name}</h3>
+                <p className="text-xs text-muted-foreground">{doc.description}</p>
+                <Badge
+                  className="bg-synk-yellow/10 text-synk-yellow border-synk-yellow/20"
+                  variant="outline"
+                >
+                  Proximamente
+                </Badge>
+              </CardContent>
+            </Card>
+          </motion.div>
+        </StaggerItem>
       ))}
-    </div>
+    </StaggerContainer>
   );
 }
 
@@ -371,25 +386,29 @@ function BiometryTab() {
   ];
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <StaggerContainer className="grid grid-cols-1 gap-4 sm:grid-cols-3">
       {features.map((feat) => (
-        <Card key={feat.name} className="border-border bg-card relative overflow-hidden">
-          <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-synk-purple/10">
-              <feat.icon className="h-7 w-7 text-synk-purple" />
-            </div>
-            <h3 className="text-sm font-semibold text-foreground">{feat.name}</h3>
-            <p className="max-w-[240px] text-xs text-muted-foreground">{feat.description}</p>
-            <Badge
-              className="bg-synk-purple/10 text-synk-purple border-synk-purple/20"
-              variant="outline"
-            >
-              Proximamente
-            </Badge>
-          </CardContent>
-        </Card>
+        <StaggerItem key={feat.name}>
+          <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.3 }}>
+            <Card className="border-border bg-card relative overflow-hidden">
+              <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-synk-purple/10">
+                  <feat.icon className="h-7 w-7 text-synk-purple" />
+                </div>
+                <h3 className="text-sm font-semibold text-foreground">{feat.name}</h3>
+                <p className="max-w-[240px] text-xs text-muted-foreground">{feat.description}</p>
+                <Badge
+                  className="bg-synk-purple/10 text-synk-purple border-synk-purple/20"
+                  variant="outline"
+                >
+                  Proximamente
+                </Badge>
+              </CardContent>
+            </Card>
+          </motion.div>
+        </StaggerItem>
       ))}
-    </div>
+    </StaggerContainer>
   );
 }
 
@@ -397,12 +416,14 @@ export default function IdentityVerification() {
   return (
     <div className="flex flex-col gap-6">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">Identity Verification</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Verificacion de identidad con inteligencia CURP, RFC, documentos y biometria
-        </p>
-      </div>
+      <FadeInUp>
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">Identity Verification</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Verificacion de identidad con inteligencia CURP, RFC, documentos y biometria
+          </p>
+        </div>
+      </FadeInUp>
 
       {/* Tabs */}
       <Tabs defaultValue="curp" className="w-full">

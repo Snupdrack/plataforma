@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
+import { FadeInUp, GlowCard, StaggerContainer, StaggerItem, PulseRing } from '@/components/animations/MotionComponents';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -40,12 +42,16 @@ function TypewriterText({ text, speed = 25 }: { text: string; speed?: number }) 
   }, [text, speed]);
 
   return (
-    <span>
+    <motion.span
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3 }}
+    >
       {displayedText}
       {!isComplete && charIndex > 0 && (
         <span className="inline-block w-0.5 h-4 bg-cyan-400 ml-0.5 animate-pulse align-middle" />
       )}
-    </span>
+    </motion.span>
   );
 }
 
@@ -114,20 +120,22 @@ export default function AIInvestigation() {
   return (
     <div className="space-y-6">
       {/* Header & Input */}
-      <Card className="border-[#1E293B] bg-[#111827] shadow-lg">
-        <CardHeader>
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-500/10">
-              <Brain className="h-5 w-5 text-purple-400" />
+      <FadeInUp>
+        <Card className="border-[#1E293B] bg-[#111827] shadow-lg">
+          <CardHeader>
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-500/10">
+                <Brain className="h-5 w-5 text-purple-400" />
+              </div>
+              <div>
+                <CardTitle className="text-white text-lg">Motor de Investigacion IA</CardTitle>
+                <CardDescription className="text-slate-400">
+                  Genera reportes de inteligencia con analisis automatizado
+                </CardDescription>
+              </div>
+              {isGenerating && <span className="ml-2 inline-flex items-center gap-1"><PulseRing color="#A855F7" size={8} /><span className="text-[10px] text-purple-400">IA Activa</span></span>}
             </div>
-            <div>
-              <CardTitle className="text-white text-lg">Motor de Investigacion IA</CardTitle>
-              <CardDescription className="text-slate-400">
-                Genera reportes de inteligencia con analisis automatizado
-              </CardDescription>
-            </div>
-          </div>
-        </CardHeader>
+          </CardHeader>
         <CardContent className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {fields.map(field => (
@@ -161,7 +169,7 @@ export default function AIInvestigation() {
           </Button>
         </CardContent>
       </Card>
-
+      </FadeInUp>
       {/* Loading Animation */}
       {isGenerating && (
         <Card className="border-[#1E293B] bg-[#111827] shadow-lg">
@@ -187,7 +195,8 @@ export default function AIInvestigation() {
 
       {/* Report */}
       {report && showReport && (
-        <Card className="border-[#1E293B] bg-[#111827] shadow-lg">
+        <GlowCard glowColor="cyan">
+        <Card className="border-0 bg-transparent shadow-none">
           <CardHeader>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -207,6 +216,7 @@ export default function AIInvestigation() {
           </CardHeader>
           <CardContent className="space-y-5">
             {/* Status Grid */}
+            <FadeInUp delay={0.1}>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {/* Nivel de confianza */}
               <div className={`flex items-center gap-2 py-2 px-3 rounded-lg bg-[#0B1120] border border-[#1E293B]`}>
@@ -237,16 +247,20 @@ export default function AIInvestigation() {
                 </Badge>
               </div>
             </div>
+            </FadeInUp>
 
             {/* Recommendation */}
+            <FadeInUp delay={0.2}>
             <div className="flex flex-col items-center py-4">
               <p className="text-sm text-slate-400 mb-2">Recomendacion</p>
               <span className="text-4xl font-bold text-emerald-400 tracking-wider">
                 {report.recomendacion}
               </span>
             </div>
+            </FadeInUp>
 
             {/* Resumen */}
+            <FadeInUp delay={0.3}>
             <div className="rounded-lg bg-[#0B1120] border border-[#1E293B] p-4">
               <div className="flex items-center gap-2 mb-3">
                 <Sparkles className="h-4 w-4 text-cyan-400" />
@@ -256,8 +270,10 @@ export default function AIInvestigation() {
                 <TypewriterText text={report.resumen} speed={20} />
               </p>
             </div>
+            </FadeInUp>
           </CardContent>
         </Card>
+        </GlowCard>
       )}
     </div>
   );
