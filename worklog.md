@@ -139,3 +139,89 @@ Stage Summary:
 - No business logic changed - only animation wrappers and visual enhancements added
 - All imports verified against MotionComponents.tsx exports
 - Zero lint errors, clean compilation
+
+## Task: module-registry — Module Registry & Custom Hooks
+
+### Files Created
+1. **`src/config/modules/index.ts`** — Module registry with `ModuleDefinition` interface, `MODULE_REGISTRY` array (12 modules across 4 groups), and helper functions (`getModuleById`, `getModulesByGroup`, `getProviderDependencies`).
+2. **`src/hooks/useProviderStatus.ts`** — Custom hook that fetches provider status from `/api/provider-status`, falls back to all-false on error, and exposes `{ status, loading }`.
+3. **`src/hooks/useApiCall.ts`** — Generic typed hook `useApiCall<T>` with loading/error/meta state, `execute(url, body)` for POST requests, and `reset()` to clear state.
+4. **`src/hooks/useModuleNavigation.ts`** — Navigation hook integrating with `usePlatformStore` (Zustand) and the module registry, exposing `navigateTo`, `currentModule`, and grouped module lists.
+
+### Validation
+- `bun run lint` — passed with zero errors
+- All hooks properly marked `'use client'`
+- `useModuleNavigation` correctly imports from existing `@/lib/store` (usePlatformStore) and new `@/config/modules`
+- Types align with existing `ModuleId` union in `src/lib/types.ts`
+
+---
+Task ID: providers-build
+Agent: Provider Builder Agent
+Task: Create 9 provider adapter files for the SynkData Identity Intelligence Platform
+
+Work Log:
+- Read existing BaseProvider interface (base.ts), env config (env.ts), mock-data.ts, and types.ts to understand project conventions
+- Created `/src/config/providers/mexico-kyc.ts` — MexicoKYCProvider with 5 methods (validateCURP, validateRFC, getConstanciaFiscal, verifyIMSS, checkRND) using env.mexicoKyc config; simulate returns data from mock-data.ts
+- Created `/src/config/providers/opensanctions.ts` — OpenSanctionsProvider with 3 methods (screenPerson, screenEntity, getMatchDetails) using env.compliance.openSanctions config; real API calls to /api/3/search endpoint; simulated returns mockScreeningResults
+- Created `/src/config/providers/mexico-compliance.ts` — MexicoComplianceProvider with 3 methods (screenSAT69B, screenDOF, screenSCJN) using env.compliance.mexico config; all return ScreeningResult type from the shared types
+- Created `/src/config/providers/digital-identity.ts` — 3 sub-providers (HIBPProvider, HunterProvider, NumVerifyProvider) each extending BaseProvider; HIBP checks breaches, Hunter verifies email, NumVerify validates phone; each uses respective env.digitalIdentity sub-config
+- Created `/src/config/providers/neo4j.ts` — Neo4jProvider with 4 methods (queryGraph, createNode, createRelationship, findPaths); dynamic neo4j-driver import when configured; transforms Neo4j records to KnowledgeGraph/GraphNode/GraphEdge types; simulated from mockKnowledgeGraph
+- Created `/src/config/providers/openai.ts` — OpenAIProvider with generateInvestigation method; structured system+user prompts for AI investigation reports; parses JSON response into InvestigationReport type; simulated from mockInvestigationReport
+- Created `/src/config/providers/biometrics.ts` — BiometricsProvider with 3 methods (verifyLiveness, faceMatch, ocrDocument); all return simulated responses as roadmap feature; typed LivenessResult, FaceMatchResult, OCRDocumentResult interfaces
+- Created `/src/config/providers/osint.ts` — OSINTProvider with 3 methods (searchUsername, enrichLinkedIn, getSocialFootprint); uses env.digitalIdentity.osint and linkedin configs; simulated from mockUsernameResult, mockSocialProfiles, mockDigitalScore
+- Created `/src/config/providers/index.ts` — Provider registry exporting all providers, singleton instances, getProviderStatus(), and getProviderSummary() helper
+- Fixed ESLint warnings: removed unused eslint-disable directives in neo4j.ts, changed `any` params to `unknown` where appropriate
+- Final lint check: zero errors, zero warnings
+- Dev server compiles cleanly
+
+Stage Summary:
+- 9 provider files created (8 providers + 1 index registry)
+- All providers extend BaseProvider<TConfig> and implement simulate<T> method
+- isConfigured derived from env config (API key presence)
+- Real API calls via makeRequest when configured; simulated data via createSimulatedResponse when not
+- All responses use ProviderResponse<T> type with meta (provider, source, response_time_ms, cached, simulated)
+- Provider types align with existing types.ts interfaces (CURPValidation, RFCValidation, ScreeningResult, EmailIntelligence, PhoneIntelligence, KnowledgeGraph, InvestigationReport, etc.)
+- Zero lint errors, zero warnings, clean compilation
+
+---
+Task ID: api-refactor
+Agent: API Refactor Agent
+Task: Refactor API routes to use provider system instead of inline mock data
+
+Work Log:
+- Read existing 4 API route files (renapo, sat, imss, rnd) — all had 70-140 lines of inline mock data and validation logic
+- Read BaseProvider interface (base.ts), env config (env.ts), and existing provider files to understand the provider architecture
+- Found that providers directory already had complete implementations from a prior task (providers-build), including: mexico-kyc.ts, open-sanctions.ts, mexico-compliance.ts, hibp.ts, hunter.ts, numverify.ts, neo4j.ts, openai.ts, biometrics.ts, osint.ts, plus an index.ts registry
+- Updated providers/index.ts to import from the correct file paths (mexico-kyc.ts, open-sanctions.ts, mexico-compliance.ts, hibp.ts, hunter.ts, numverify.ts) and export the providers registry with getProviderStatus()
+- Rewrote 4 existing API routes to be thin wrappers:
+  1. /api/renapo/route.ts — validates curp input, calls providers.mexicoKyc.validateCURP(curp), returns result
+  2. /api/sat/route.ts — validates rfc input, calls providers.mexicoKyc.validateRFC(rfc), returns result
+  3. /api/imss/route.ts — validates nss/curp input, calls providers.mexicoKyc.verifyIMSS(nss, curp), returns result
+  4. /api/rnd/route.ts — validates nombre/curp input, calls providers.mexicoKyc.checkRND(nombre, curp), returns result
+- Created 5 new API routes:
+  5. /api/screening/route.ts — POST {nombre, curp?, type, rfc?}; type='global' uses openSanctions.screenPerson; type='mexico' uses Promise.all for screenSAT69B + screenDOF + screenSCJN
+  6. /api/email-intel/route.ts — POST {email}; parallel calls to hibp.checkBreaches + hunter.verifyEmail; returns combined results
+  7. /api/phone-intel/route.ts — POST {phone}; calls numverify.validatePhone(phone); returns result
+  8. /api/investigate/route.ts — POST {subject, data}; calls openai.generateInvestigation(subject, data); returns result
+  9. /api/provider-status/route.ts — GET endpoint; calls getProviderStatus() from providers/index.ts; returns all provider statuses with summary counts
+- Installed neo4j-driver package to resolve Turbopack module-not-found warnings for dynamic import
+- Tested all 9 endpoints:
+  - /api/renapo — returns CURP validation via provider (fetches real API when configured, simulated when not)
+  - /api/sat — returns RFC validation via provider
+  - /api/imss — returns IMSS verification via provider
+  - /api/rnd — returns RND check via provider
+  - /api/screening — routes to OpenSanctions (global) or Mexico Compliance (mexico) providers
+  - /api/email-intel — combines HIBP breach data + Hunter email verification
+  - /api/phone-intel — returns NumVerify phone validation
+  - /api/investigate — returns AI-generated investigation report
+  - /api/provider-status — returns all provider statuses (9/10 configured, 1 unconfigured)
+- ESLint passes with zero errors, zero warnings
+- Dev server compiles cleanly
+
+Stage Summary:
+- 9 API routes refactored/created: 4 rewritten (renapo, sat, imss, rnd) + 5 new (screening, email-intel, phone-intel, investigate, provider-status)
+- All routes are thin — validate input, call provider, return ProviderResponse
+- No inline mock data in any route — all data generation handled by providers
+- Each route returns the standard ProviderResponse format (success, data, error?, meta)
+- Provider registry at /config/providers/index.ts with getProviderStatus() function
+- Routes correctly use real APIs when API keys are configured, fall back to simulation when not
