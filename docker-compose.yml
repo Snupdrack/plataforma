@@ -1,0 +1,63 @@
+# ==============================================================================
+# Docker Compose para desarrollo local con servicios dependientes
+# SynkData Identity Intelligence Platform
+# ==============================================================================
+
+version: "3.8"
+
+services:
+  # ─── Aplicacion Principal ───────────────────────────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env.local
+    depends_on:
+      - neo4j
+      - redis
+    restart: unless-stopped
+    networks:
+      - synkdata-net
+
+  # ─── Neo4j - Knowledge Graph Engine ─────────────────────────────────
+  neo4j:
+    image: neo4j:5-community
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    environment:
+      NEO4J_AUTH: neo4j/synkdata_graph
+      NEO4J_PLUGINS: '["apoc"]'
+      NEO4J_server_memory_pagecache_size: 256M
+      NEO4J_server_memory_heap_initial__size: 512M
+      NEO4J_server_memory_heap_max__size: 512M
+    volumes:
+      - neo4j-data:/data
+      - neo4j-logs:/logs
+    restart: unless-stopped
+    networks:
+      - synkdata-net
+
+  # ─── Redis - Cache y Rate Limiting ──────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+    networks:
+      - synkdata-net
+
+volumes:
+  neo4j-data:
+  neo4j-logs:
+  redis-data:
+
+networks:
+  synkdata-net:
+    driver: bridge
